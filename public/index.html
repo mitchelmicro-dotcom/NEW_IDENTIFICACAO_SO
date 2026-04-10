@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Scanner de Rede</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>Scanner de Rede</h1>
+
+  <button onclick="scanNetwork()">Escanear Rede</button>
+
+  <div id="resultado"></div>
+</div>
+
+<script>
+
+async function scanNetwork() {
+
+  document.getElementById('resultado').innerHTML = "Escaneando...";
+
+  const res = await fetch('/scan-network');
+  const devices = await res.json();
+
+  let html = "<table>";
+  html += "<tr><th>IP</th><th>MAC</th><th>Status</th></tr>";
+
+  devices.forEach(d => {
+
+    let classe = d.status ? "online" : "offline";
+    let texto = d.status ? "Ativo" : "Fechado";
+
+    html += `<tr class="${classe}" onclick="detalhar('${d.ip}')">`;
+    html += `<td>${d.ip}</td>`;
+    html += `<td>${d.mac || 'N/A'}</td>`;
+    html += `<td>${texto}</td>`;
+    html += "</tr>";
+  });
+
+  html += "</table>";
+
+  document.getElementById('resultado').innerHTML = html;
+}
+
+
+async function detalhar(ip) {
+
+  document.getElementById('resultado').innerHTML = "Carregando...";
+
+  const res = await fetch(`/scan?ip=${ip}`);
+  const data = await res.json();
+
+  let html = `<h2>${ip}</h2>`;
+
+  html += `<p>TTL: ${data.ttl}</p>`;
+  html += `<p>Portas: ${data.portas.join(', ') || 'nenhuma'}</p>`;
+  html += `<p>Sistema: ${data.sistema}</p>`;
+
+  html += `<button onclick="scanNetwork()">Voltar</button>`;
+
+  document.getElementById('resultado').innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
